@@ -1,0 +1,9 @@
+_wdt:
+    resource: '../../../vendor/symfony/web-profiler-bundle/Resources/config/routing/wdt.php'
+    type: php
+    prefix: /_wdt
+
+_profiler:
+    resource: '../../../vendor/symfony/web-profiler-bundle/Resources/config/routing/profiler.php'
+    type: php
+    prefix: /_profiler

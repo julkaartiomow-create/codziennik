@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Codziennik{% endblock %} · Codziennik</title>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+</head>
+<body>
+{% if app.user %}
+<header class="topbar">
+    <a class="brand" href="{{ path('dashboard') }}"><span class="brand-mark">c.</span> codziennik</a>
+    <nav aria-label="Nawigacja główna">
+        <a href="{{ path('dashboard') }}">Dzisiaj</a>
+        <a href="{{ path('habit_index') }}">Nawyki</a>
+        <a href="{{ path('calendar') }}">Kalendarz</a>
+        <a href="{{ path('statistics') }}">Postępy</a>
+        <a href="{{ path('category_index') }}">Kategorie</a>
+    </nav>
+    <div class="user-menu"><a href="{{ path('profile') }}">{{ app.user.fullName }}</a><a class="logout" href="{{ path('app_logout') }}">Wyloguj</a></div>
+</header>
+{% endif %}
+<main class="{% if not app.user %}auth-main{% else %}page{% endif %}">
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}<div class="flash flash-{{ label }}" role="status">{{ message }}</div>{% endfor %}
+    {% endfor %}
+    {% block body %}{% endblock %}
+</main>
+<footer class="footer">Małe kroki. Duża zmiana. <span>·</span> Codziennik</footer>
+</body>
+</html>

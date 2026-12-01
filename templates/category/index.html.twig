@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Kategorie{% endblock %}
+{% block body %}
+<div class="section-top"><div><p class="eyebrow">UPORZĄDKUJ SWOJE CELE</p><h1>Kategorie</h1><p class="muted">Grupuj nawyki tak, jak lubisz.</p></div></div>
+<div class="two-column">
+    <section class="panel"><h2>Dodaj kategorię</h2>{{ form_start(form) }}{{ form_row(form.name) }}{{ form_row(form.description) }}{{ form_row(form.color) }}<button class="button button-primary">Dodaj kategorię</button>{{ form_end(form) }}</section>
+    <section class="panel"><h2>Twoje kategorie</h2>
+        {% for category in categories %}<div class="category-row"><span class="category-swatch" style="--swatch:{{ category.color }}"></span><div><strong>{{ category.name }}</strong><small>{{ category.description ?: 'Bez opisu' }}</small></div><form method="post" action="{{ path('category_delete',{id:category.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('delete-category-' ~ category.id) }}"><button class="icon-button" aria-label="Usuń kategorię">×</button></form></div>
+        {% else %}<p class="muted">Nie masz jeszcze własnych kategorii.</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

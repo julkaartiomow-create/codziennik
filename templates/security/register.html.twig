@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Rejestracja{% endblock %}
+{% block body %}
+<section class="auth-card">
+    <a class="brand auth-brand" href="{{ path('app_login') }}"><span class="brand-mark">c.</span> codziennik</a>
+    <p class="eyebrow">ZACZNIJ OD DZIŚ</p>
+    <h1>Utwórz konto.</h1>
+    {{ form_start(form, {attr: {class: 'stack-form'}}) }}
+        {{ form_row(form.firstName) }}{{ form_row(form.lastName) }}{{ form_row(form.email) }}{{ form_row(form.plainPassword) }}
+        <button class="button button-primary button-wide">Załóż konto <span>→</span></button>
+    {{ form_end(form) }}
+    <p class="auth-bottom">Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a></p>
+</section>
+{% endblock %}

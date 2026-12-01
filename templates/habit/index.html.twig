@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nawyki{% endblock %}
+{% block body %}
+<div class="section-top"><div><p class="eyebrow">MAŁE KROKI, WIELKIE ZMIANY</p><h1>Twoje nawyki</h1><p class="muted">Twórz rutyny, które przybliżają Cię do celu.</p></div><a class="button button-primary" href="{{ path('habit_new') }}">＋ Nowy nawyk</a></div>
+<div class="filter-row">
+    {% for key, label in {'active':'Aktywne', 'paused':'Wstrzymane', 'archived':'Archiwum', 'all':'Wszystkie'} %}
+        <a class="filter-chip {{ filter == key ? 'selected' : '' }}" href="{{ path('habit_index', {status:key}) }}">{{ label }}</a>
+    {% endfor %}
+</div>
+{% if habits %}
+<div class="habit-list">
+{% for habit in habits %}
+<article class="habit-card">
+    <span class="habit-dot" style="--dot:{{ habit.color ?: '#6677ee' }}"></span>
+    <div class="habit-card-main"><div class="habit-title-row"><h3>{{ habit.name }}</h3>{% if habit.category %}<span class="category-pill" style="--pill:{{ habit.category.color }}">{{ habit.category.name }}</span>{% endif %}<span class="status-pill status-{{ habit.status }}">{{ {'active':'Aktywny','paused':'Wstrzymany','archived':'Archiwum'}[habit.status] }}</span></div>
+        <p>{{ habit.description ?: 'Bez opisu' }} · od {{ habit.startDate|date('d.m.Y') }}{% if habit.endDate %} do {{ habit.endDate|date('d.m.Y') }}{% endif %}</p>
+    </div>
+    <div class="card-actions">
+        <a class="button button-light button-small" href="{{ path('habit_edit', {id:habit.id}) }}">Edytuj</a>
+        {% if habit.status == 'active' %}
+            <form method="post" action="{{ path('habit_status', {id:habit.id,status:'paused'}) }}"><input type="hidden" name="_token" value="{{ csrf_token('status-' ~ habit.id) }}"><button class="button button-light button-small">Wstrzymaj</button></form>
+            <form method="post" action="{{ path('habit_status', {id:habit.id,status:'archived'}) }}"><input type="hidden" name="_token" value="{{ csrf_token('status-' ~ habit.id) }}"><button class="button button-light button-small">Archiwizuj</button></form>
+        {% else %}
+            <form method="post" action="{{ path('habit_status', {id:habit.id,status:'active'}) }}"><input type="hidden" name="_token" value="{{ csrf_token('status-' ~ habit.id) }}"><button class="button button-light button-small">Aktywuj</button></form>
+        {% endif %}
+        <form method="post" action="{{ path('habit_delete', {id:habit.id}) }}" onsubmit="return confirm('Usunąć nawyk i całą jego historię?');"><input type="hidden" name="_token" value="{{ csrf_token('delete-habit-' ~ habit.id) }}"><button class="button button-danger button-small">Usuń</button></form>
+    </div>
+</article>
+{% endfor %}
+</div>
+{% else %}<div class="empty-state"><h3>Nie ma tu jeszcze nawyków</h3><p>Dodaj nawyk lub wybierz inny filtr.</p><a class="button button-primary" href="{{ path('habit_new') }}">Dodaj nawyk</a></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% block title %}Postępy{% endblock %}
+{% block body %}
+<div class="section-top"><div><p class="eyebrow">REGULARNOŚĆ MA ZNACZENIE</p><h1>Twoje postępy</h1><p class="muted">Podsumowanie od {{ from|pl_date('day_month') }} do dziś.</p></div></div>
+{% if rows %}
+<div class="stats-grid">
+{% for row in rows %}
+    <article class="panel stat-card">
+        <div class="habit-title-row"><span class="habit-dot" style="--dot:{{ row.habit.color ?: '#6677ee' }}"></span><h3>{{ row.habit.name }}</h3><span class="status-pill status-{{ row.habit.status }}">{{ {'active':'Aktywny','paused':'Wstrzymany','archived':'Archiwum'}[row.habit.status] }}</span></div>
+        <div class="stat-efficiency"><strong>{{ row.stats.efficiency is null ? '—' : row.stats.efficiency ~ '%' }}</strong><span>skuteczność w tym miesiącu</span></div>
+        {% if row.stats.efficiency is not null %}<div class="progress-track"><span style="width:{{ row.stats.efficiency }}%;background:{{ row.habit.color }}"></span></div>{% endif %}
+        <div class="stat-details"><div><strong>{{ row.stats.done }}<small>/ {{ row.stats.planned }}</small></strong><span>realizacje</span></div><div><strong>{{ row.stats.currentStreak }}</strong><span>aktualna seria</span></div><div><strong>{{ row.stats.longestStreak }}</strong><span>najdłuższa seria</span></div></div>
+    </article>
+{% endfor %}
+</div>
+{% else %}<div class="empty-state"><h3>Statystyki pojawią się po dodaniu nawyku</h3><a class="button button-primary" href="{{ path('habit_new') }}">Dodaj nawyk</a></div>{% endif %}
+{% endblock %}

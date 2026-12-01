@@ -560,3 +560,44 @@ Dla nawyku ilościowego można przyjąć, że realizacja jest zaliczona, gdy:
 W bardziej rozbudowanej wersji warto przechowywać cele ilościowe w wersjonowanym harmonogramie `habit_schedule`, aby zmiana celu nie wpływała na ocenę historycznych realizacji.
 
 **Najważniejszym elementem projektu jest poprawne modelowanie harmonogramów i historii realizacji nawyków. Szczególną uwagę należy poświęcić obliczaniu statystyk oraz serii regularności przy różnych częstotliwościach wykonywania czynności.**
+
+# Uruchomienie aplikacji
+
+Projekt zawiera działającą aplikację Symfony (PHP 8.2+, Doctrine ORM, SQLite) z rejestracją i logowaniem, zarządzaniem nawykami i kategoriami, historią realizacji, kalendarzem oraz statystykami.
+
+## Lokalnie
+
+1. Zainstaluj PHP 8.2+ z rozszerzeniami `pdo_sqlite`, `intl` i `mbstring`, Composer oraz Git.
+2. Uruchom:
+
+   ```bash
+   composer install
+   mkdir -p var
+   php bin/console doctrine:migrations:migrate --no-interaction
+   php bin/console doctrine:fixtures:load --no-interaction
+   php -S 0.0.0.0:8000 -t public public/router.php
+   ```
+
+3. Otwórz `http://localhost:8000`.
+
+Dane demonstracyjne: `demo@codziennik.local` / `codziennik123`. Nie używaj tych danych poza lokalnym środowiskiem demonstracyjnym.
+
+## GitHub Codespaces
+
+Otwórz repozytorium w Codespaces. Konfiguracja `.devcontainer` instaluje zależności, tworzy bazę i ładuje dane demonstracyjne. Następnie w terminalu Codespaces uruchom:
+
+```bash
+php -S 0.0.0.0:8000 -t public public/router.php
+```
+
+Port 8000 zostanie przekazany do przeglądarki. W środowisku `dev` aplikacja ufa nagłówkom proxy Codespaces, dzięki czemu profiler generuje adresy pod przekazaną domeną HTTPS zamiast `localhost`.
+
+## Testy
+
+```bash
+composer test
+```
+
+## Obsługa harmonogramów i historii
+
+Zmiana harmonogramu zamyka poprzednią wersję z dniem poprzedzającym zmianę i tworzy nową wersję. Historia wykonań pozostaje zachowana. Dzienna skuteczność uwzględnia wyłącznie wymagane dni; cele tygodniowe rozliczane są raz w tygodniu. Bieżący dzień lub tydzień nie przerywa serii przed upływem terminu realizacji.

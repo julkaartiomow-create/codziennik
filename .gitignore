@@ -1,0 +1,7 @@
+/vendor/
+/var/
+/.phpunit.cache/
+.env
+.env.local
+.env.*.local
+.phpunit.result.cache

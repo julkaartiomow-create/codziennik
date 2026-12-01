@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% block title %}Kalendarz{% endblock %}
+{% block body %}
+<div class="section-top"><div><p class="eyebrow">TWOJA HISTORIA</p><h1>Kalendarz aktywności</h1><p class="muted">Każdy zaznaczony dzień to krok naprzód.</p></div></div>
+<section class="panel calendar-panel">
+    <div class="calendar-heading"><a class="icon-button" href="{{ path('calendar',{month:previous}) }}" aria-label="Poprzedni miesiąc">←</a><h2>{{ month|pl_date('month_year') }}</h2><a class="icon-button" href="{{ path('calendar',{month:next}) }}" aria-label="Następny miesiąc">→</a></div>
+    <div class="calendar-grid calendar-weekdays">{% for name in ['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'] %}<div>{{ name }}</div>{% endfor %}</div>
+    <div class="calendar-grid">
+    {% for item in days %}
+        <div class="calendar-day {{ item.inMonth ? '' : 'outside-month' }} {{ item.date|date('Y-m-d') == 'now'|date('Y-m-d') ? 'today' : '' }}">
+            <strong>{{ item.date|date('j') }}</strong>
+            {% for entry in item.entries %}
+                {% if entry.done %}<span class="calendar-mark done" title="{{ entry.habit.name }}">✓</span>
+                {% elseif entry.planned and item.date <= date('today') %}<form method="post" action="{{ path('habit_toggle',{id:entry.habit.id,date:item.date|date('Y-m-d')}) }}"><input type="hidden" name="_token" value="{{ csrf_token('toggle-' ~ entry.habit.id ~ '-' ~ item.date|date('Y-m-d')) }}"><button class="calendar-mark pending" title="{{ entry.habit.name }}">·</button></form>{% endif %}
+            {% endfor %}
+        </div>
+    {% endfor %}
+    </div>
+    <p class="calendar-legend"><span>✓</span> wykonany nawyk <span class="legend-dot"></span> zaplanowany</p>
+</section>
+{% endblock %}

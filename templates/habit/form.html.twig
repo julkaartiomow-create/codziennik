@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ habit.id ? 'Edytuj nawyk' : 'Nowy nawyk' }}{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ path('habit_index') }}">← Wróć do nawyków</a>
+<div class="form-layout">
+    <div><p class="eyebrow">ZBUDUJ SWOJĄ RUTYNĘ</p><h1>{{ habit.id ? 'Dopracuj swój nawyk' : 'Dodaj nowy nawyk' }}</h1><p class="muted">Dobry nawyk zaczyna się od jasnego planu.</p></div>
+    <section class="panel">
+        {{ form_start(form) }}
+            {{ form_row(form.name) }}{{ form_row(form.description) }}
+            <div class="form-grid">{{ form_row(form.category) }}{{ form_row(form.color) }}</div>
+            <div class="form-grid">{{ form_row(form.startDate) }}{{ form_row(form.endDate) }}</div>
+            {{ form_row(form.frequency) }}
+            <div class="conditional-fields" id="days-field">{{ form_row(form.days) }}</div>
+            <div class="conditional-fields" id="weekly-field">{{ form_row(form.weeklyTarget) }}</div>
+            {{ form_errors(form) }}
+            <div class="form-actions"><a class="button button-light" href="{{ path('habit_index') }}">Anuluj</a><button class="button button-primary">{{ habit.id ? 'Zapisz zmiany' : 'Utwórz nawyk' }}</button></div>
+        {{ form_end(form) }}
+    </section>
+</div>
+<script>
+const frequency = document.getElementById('{{ form.frequency.vars.id }}');
+const days = document.getElementById('days-field');
+const weekly = document.getElementById('weekly-field');
+function updateScheduleFields() {
+    days.hidden = frequency.value !== 'selected_days';
+    weekly.hidden = frequency.value !== 'weekly_count';
+}
+frequency.addEventListener('change', updateScheduleFields);
+updateScheduleFields();
+</script>
+{% endblock %}

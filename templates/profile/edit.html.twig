@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block title %}Twój profil{% endblock %}
+{% block body %}
+<div class="section-top"><div><p class="eyebrow">USTAWIENIA KONTA</p><h1>Twój profil</h1><p class="muted">Zarządzaj swoimi danymi i hasłem.</p></div></div>
+<section class="panel profile-panel">{{ form_start(form) }}{{ form_row(form.firstName) }}{{ form_row(form.lastName) }}{{ form_row(form.email) }}<hr>{{ form_row(form.newPassword) }}<button class="button button-primary">Zapisz profil</button>{{ form_end(form) }}</section>
+{% endblock %}

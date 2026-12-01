@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block title %}Logowanie{% endblock %}
+{% block body %}
+<section class="auth-card">
+    <a class="brand auth-brand" href="{{ path('app_login') }}"><span class="brand-mark">c.</span> codziennik</a>
+    <p class="eyebrow">WRÓĆ DO SWOJEJ RUTYNY</p>
+    <h1>Dobrze Cię widzieć.</h1>
+    <p class="muted">Zaloguj się i zrób dziś kolejny mały krok.</p>
+    {% if error %}<div class="flash flash-error">Nieprawidłowy e-mail lub hasło.</div>{% endif %}
+    <form method="post" class="stack-form">
+        <label for="username">Adres e-mail</label>
+        <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
+        <label for="password">Hasło</label>
+        <input type="password" name="_password" id="password" autocomplete="current-password" required>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button class="button button-primary button-wide" type="submit">Zaloguj się <span>→</span></button>
+    </form>
+    <p class="auth-bottom">Nie masz jeszcze konta? <a href="{{ path('app_register') }}">Utwórz konto</a></p>
+</section>
+{% endblock %}
