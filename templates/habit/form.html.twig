@@ -4,6 +4,27 @@
 <a class="back-link" href="{{ path('habit_index') }}">← Wróć do nawyków</a>
 <div class="form-layout">
     <div><p class="eyebrow">ZBUDUJ SWOJĄ RUTYNĘ</p><h1>{{ habit.id ? 'Dopracuj swój nawyk' : 'Dodaj nowy nawyk' }}</h1><p class="muted">Dobry nawyk zaczyna się od jasnego planu.</p></div>
+    {% if not habit.id %}
+    <section class="quick-presets" aria-label="Przykładowe nawyki">
+        <div class="quick-presets-heading">
+            <div><p class="eyebrow">SZABLONY</p><h2>Dodaj szybko</h2></div>
+            <span>6 gotowych propozycji</span>
+        </div>
+        <div class="quick-preset-grid">
+        {% for preset in presets %}
+            <form method="post" action="{{ path('habit_quick_add', {key:preset.key}) }}" class="quick-preset-card">
+                <input type="hidden" name="_token" value="{{ csrf_token('quick-habit') }}">
+                <span class="quick-preset-dot" style="--preset-color:{{ preset.color }}"></span>
+                <span class="quick-preset-copy">
+                    <strong>{{ preset.name }}</strong>
+                    <small>{{ preset.category }} · {{ preset.frequency == 'weekly_count' ? preset.weeklyTarget ~ ' razy w tygodniu' : 'Codziennie' }}</small>
+                </span>
+                <button type="submit" class="quick-preset-add" aria-label="Dodaj {{ preset.name }}">＋</button>
+            </form>
+        {% endfor %}
+        </div>
+    </section>
+    {% endif %}
     <section class="panel">
         {{ form_start(form) }}
             {{ form_row(form.name) }}{{ form_row(form.description) }}

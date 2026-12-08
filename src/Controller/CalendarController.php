@@ -29,8 +29,14 @@ class CalendarController extends AbstractController
         $end = $last->modify('sunday this week');
         $habits = $em->getRepository(Habit::class)->findBy(['owner' => $user], ['name' => 'ASC']);
         $calendarDays = [];
+        $monthCompleted = 0;
+        $monthPlanned = 0;
+        $activeDays = 0;
+        $bestDay = null;
+        $bestDayCount = -1;
         for ($day = $start; $day <= $end; $day = $day->modify('+1 day')) {
             $entries = [];
+            $dayCompleted = 0;
             foreach ($habits as $habit) {
                 $schedule = $this->scheduleFor($em->getRepository(HabitSchedule::class)->findBy(['habit' => $habit], ['validFrom' => 'DESC']), $day);
                 if (!$schedule || $day < $habit->getStartDate() || ($habit->getEndDate() && $day > $habit->getEndDate())) {
@@ -41,12 +47,59 @@ class CalendarController extends AbstractController
                 if ($planned || $completion) {
                     $entries[] = ['habit' => $habit, 'done' => (bool) $completion, 'planned' => $planned];
                 }
+                if ($planned && $day->format('Y-m') === $month) {
+                    ++$monthPlanned;
+                }
+                if ($completion) {
+                    ++$dayCompleted;
+                    if ($day->format('Y-m') === $month) {
+                        ++$monthCompleted;
+                    }
+                }
+            }
+            if ($day->format('Y-m') === $month && count($entries) > 0) {
+                ++$activeDays;
+            }
+            if ($day->format('Y-m') === $month && $dayCompleted > $bestDayCount) {
+                $bestDayCount = $dayCompleted;
+                $bestDay = $day;
             }
             $calendarDays[] = ['date' => $day, 'inMonth' => $day->format('Y-m') === $month, 'entries' => $entries];
         }
+
+        $selected = $request->query->get('date');
+        $selectedDate = $selected && preg_match('/^\d{4}-\d{2}-\d{2}$/', $selected)
+            ? \DateTimeImmutable::createFromFormat('!Y-m-d', $selected)
+            : null;
+        if (!$selectedDate || $selectedDate->format('Y-m') !== $month) {
+            $today = new \DateTimeImmutable('today');
+            $selectedDate = $today->format('Y-m') === $month ? $today : $first;
+        }
+        $selectedEntries = [];
+        foreach ($habits as $habit) {
+            $schedule = $this->scheduleFor($em->getRepository(HabitSchedule::class)->findBy(['habit' => $habit], ['validFrom' => 'DESC']), $selectedDate);
+            if (!$schedule || $selectedDate < $habit->getStartDate() || ($habit->getEndDate() && $selectedDate > $habit->getEndDate())) {
+                continue;
+            }
+            $planned = $schedule->getFrequencyType() === HabitSchedule::WEEKLY_COUNT || $schedule->isPlannedOn($selectedDate);
+            $completion = $em->getRepository(HabitCompletion::class)->findOneBy(['habit' => $habit, 'completionDate' => $selectedDate]);
+            if ($planned || $completion) {
+                $selectedEntries[] = ['habit' => $habit, 'done' => (bool) $completion, 'planned' => $planned];
+            }
+        }
+        $efficiency = $monthPlanned > 0 ? (int) round(min(100, $monthCompleted / $monthPlanned * 100)) : 0;
+
         return $this->render('calendar/index.html.twig', [
             'days' => $calendarDays, 'month' => $first, 'previous' => $first->modify('-1 month')->format('Y-m'),
             'next' => $first->modify('+1 month')->format('Y-m'),
+            'selectedDate' => $selectedDate,
+            'selectedEntries' => $selectedEntries,
+            'monthCompleted' => $monthCompleted,
+            'monthPlanned' => $monthPlanned,
+            'efficiency' => $efficiency,
+            'activeDays' => $activeDays,
+            'bestDay' => $bestDay,
+            'bestDayCount' => max(0, $bestDayCount),
         ]);
     }
 

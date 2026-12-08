@@ -24,13 +24,22 @@ class AppFixtures extends Fixture
 
         $health = (new Category())->setOwner($user)->setName('Zdrowie')->setColor('#e77b64');
         $learning = (new Category())->setOwner($user)->setName('Nauka')->setColor('#6578de');
+        $movement = (new Category())->setOwner($user)->setName('Ruch')->setColor('#6abf8c');
+        $mentalHealth = (new Category())->setOwner($user)->setName('Zdrowie psychiczne')->setColor('#9a79ca');
+        $productivity = (new Category())->setOwner($user)->setName('Produktywność')->setColor('#d89a55');
         $manager->persist($health);
         $manager->persist($learning);
+        $manager->persist($movement);
+        $manager->persist($mentalHealth);
+        $manager->persist($productivity);
 
         $habits = [
             ['Wypij szklankę wody', $health, HabitSchedule::DAILY, null, []],
             ['Czytaj książkę', $learning, HabitSchedule::SELECTED_DAYS, null, ['monday', 'wednesday', 'friday']],
-            ['Spacer lub trening', $health, HabitSchedule::WEEKLY_COUNT, 3, []],
+            ['Spacer 30 minut', $movement, HabitSchedule::DAILY, null, []],
+            ['Medytuj 10 minut', $mentalHealth, HabitSchedule::DAILY, null, []],
+            ['Zaplanuj kolejny dzień', $productivity, HabitSchedule::DAILY, null, []],
+            ['Trening', $movement, HabitSchedule::WEEKLY_COUNT, 3, []],
         ];
         foreach ($habits as [$name, $category, $frequency, $target, $days]) {
             $habit = (new Habit())->setOwner($user)->setCategory($category)->setName($name)

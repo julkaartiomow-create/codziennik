@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{% block title %}Codziennik nawyków{% endblock %}
+{% block body %}
+<section class="landing-hero">
+    <div class="landing-copy">
+        <p class="landing-kicker"><span>◆</span> Małe kroki, wielkie zmiany</p>
+        <h1>Buduj nawyki,<br>które zostają z Tobą<span class="accent">.</span></h1>
+        <p>Codziennik pomaga zamienić dobre intencje w codzienne nawyki. Planuj, wykonuj i obserwuj swoje postępy.</p>
+        <div class="landing-actions">
+            <a class="button button-primary button-large" href="{{ path('app_register') }}">Zacznij za darmo <span aria-hidden="true">→</span></a>
+            <a class="landing-link" href="{{ path('app_login') }}">Mam już konto</a>
+        </div>
+    </div>
+    <div class="landing-preview" aria-label="Podgląd aplikacji">
+        <div class="preview-card preview-progress">
+            <div class="preview-heading"><span>Dzisiejszy rytuał</span><strong>75%</strong></div>
+            <div class="preview-track"><span></span></div>
+            <div class="preview-stats">
+                <div><strong>3</strong><span>wykonane</span></div>
+                <div><strong>1</strong><span>pozostałe</span></div>
+                <div><strong>12</strong><span>dni serii</span></div>
+            </div>
+        </div>
+        <div class="preview-card preview-habit">
+            <span class="preview-check">✓</span>
+            <div><strong>Napij się wody</strong><span>Zdrowie</span></div>
+            <span class="preview-streak">◆ 12 dni</span>
+        </div>
+        <div class="preview-card preview-habit">
+            <span class="preview-check preview-check-empty"></span>
+            <div><strong>Przeczytaj 10 stron</strong><span>Rozwój</span></div>
+            <span class="preview-streak">◆ 5 dni</span>
+        </div>
+        <div class="preview-decoration preview-decoration-one"></div>
+        <div class="preview-decoration preview-decoration-two"></div>
+    </div>
+</section>
+
+<section class="landing-features" aria-label="Najważniejsze funkcje">
+    <article>
+        <span class="feature-icon">✓</span>
+        <div><h2>Śledź realizację</h2><p>Oznaczaj nawyki i utrzymuj codzienną regularność.</p></div>
+    </article>
+    <article>
+        <span class="feature-icon">◷</span>
+        <div><h2>Planuj elastycznie</h2><p>Dostosuj harmonogram do swoich celów i tygodni.</p></div>
+    </article>
+    <article>
+        <span class="feature-icon">↗</span>
+        <div><h2>Obserwuj postępy</h2><p>Widuj serie, statystyki i aktywność w kalendarzu.</p></div>
+    </article>
+</section>
+{% endblock %}

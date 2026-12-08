@@ -11,16 +11,24 @@
 <header class="topbar">
     <a class="brand" href="{{ path('dashboard') }}"><span class="brand-mark">c.</span> codziennik</a>
     <nav aria-label="Nawigacja główna">
-        <a href="{{ path('dashboard') }}">Dzisiaj</a>
-        <a href="{{ path('habit_index') }}">Nawyki</a>
-        <a href="{{ path('calendar') }}">Kalendarz</a>
-        <a href="{{ path('statistics') }}">Postępy</a>
-        <a href="{{ path('category_index') }}">Kategorie</a>
+        <a class="{{ app.request.attributes.get('_route') == 'dashboard' ? 'active' : '' }}" href="{{ path('dashboard') }}">Dzisiaj</a>
+        <a class="{{ app.request.attributes.get('_route') starts with 'habit_' ? 'active' : '' }}" href="{{ path('habit_index') }}">Nawyki</a>
+        <a class="{{ app.request.attributes.get('_route') == 'calendar' ? 'active' : '' }}" href="{{ path('calendar') }}">Kalendarz</a>
+        <a class="{{ app.request.attributes.get('_route') == 'statistics' ? 'active' : '' }}" href="{{ path('statistics') }}">Postępy</a>
+        <a class="{{ app.request.attributes.get('_route') starts with 'category_' ? 'active' : '' }}" href="{{ path('category_index') }}">Kategorie</a>
     </nav>
     <div class="user-menu"><a href="{{ path('profile') }}">{{ app.user.fullName }}</a><a class="logout" href="{{ path('app_logout') }}">Wyloguj</a></div>
 </header>
+{% elseif app.request.attributes.get('_route') == 'home' %}
+<header class="public-topbar">
+    <a class="brand" href="{{ path('home') }}"><span class="brand-mark">c.</span> codziennik</a>
+    <div class="public-actions">
+        <a class="public-login" href="{{ path('app_login') }}">Zaloguj się</a>
+        <a class="button button-primary" href="{{ path('app_register') }}">Załóż konto</a>
+    </div>
+</header>
 {% endif %}
-<main class="{% if not app.user %}auth-main{% else %}page{% endif %}">
+<main class="{% if not app.user and app.request.attributes.get('_route') == 'home' %}landing-main{% elseif not app.user %}auth-main{% else %}page{% endif %}">
     {% for label, messages in app.flashes %}
         {% for message in messages %}<div class="flash flash-{{ label }}" role="status">{{ message }}</div>{% endfor %}
     {% endfor %}

@@ -1,33 +1,72 @@
 {% extends 'base.html.twig' %}
 {% block title %}Dzisiaj{% endblock %}
 {% block body %}
-<section class="welcome-row">
-    <div><p class="eyebrow">{{ today|pl_date('full')|upper }}</p><h1>Każdy dzień to nowy początek<span class="accent">.</span></h1><p class="muted">Skup się na tym, co możesz zrobić dzisiaj.</p></div>
-    <a class="button button-primary" href="{{ path('habit_new') }}">＋ Dodaj nawyk</a>
+<section class="home-hero">
+    <div class="home-hero-copy">
+        <p class="eyebrow">{{ today|pl_date('full')|upper }}</p>
+        <h1>Dzień dobry{% if app.user.fullName %}, {{ app.user.fullName|split(' ')[0] }}{% endif %}<span class="accent">.</span></h1>
+        <p class="muted">Małe kroki robią wielką różnicę. Co zrobisz dziś dla siebie?</p>
+    </div>
+    <a class="button button-primary" href="{{ path('habit_new') }}"><span aria-hidden="true">＋</span> Dodaj nawyk</a>
 </section>
-<section class="summary-card">
-    <div class="summary-copy"><span class="summary-icon">✦</span><div><strong>Twój dzisiejszy rytm</strong><small>Jesteś na dobrej drodze — liczy się każdy krok.</small></div></div>
-    <div class="summary-count"><strong>{{ completed }}<span>/{{ total }}</span></strong><small>zrealizowane</small></div>
-    <div class="progress-track"><span style="width: {{ total ? (completed / total * 100) : 0 }}%"></span></div>
+
+<section class="progress-hero" aria-label="Postęp dnia">
+    <div class="progress-ring" style="--progress: {{ progress }}%">
+        <div><strong>{{ progress }}%</strong><span>dzisiejszy postęp</span></div>
+    </div>
+    <div class="progress-hero-copy">
+        <p class="eyebrow">TWÓJ DZISIEJSZY RYTUAŁ</p>
+        <h2>{% if progress == 100 and total > 0 %}Dzień ukończony!{% elseif completed > 0 %}Świetnie ci idzie{% else %}Czas na pierwszy krok{% endif %}</h2>
+        <p>{% if remaining > 0 %}Pozostało {{ remaining }} {{ remaining == 1 ? 'nawyk' : 'nawyki' }} do zrealizowania.{% else %}Dzięki konsekwencji budujesz lepsze nawyki.{% endif %}</p>
+    </div>
+    <div class="progress-stats">
+        <div><strong>{{ completed }}</strong><span>wykonane</span></div>
+        <div><strong>{{ remaining }}</strong><span>pozostałe</span></div>
+        <div class="streak-stat"><strong>{{ currentStreak }}</strong><span>dni passy</span></div>
+    </div>
 </section>
-<div class="section-heading"><div><p class="eyebrow">TWOJA LISTA</p><h2>Zaplanowane na dziś</h2></div><a class="text-link" href="{{ path('habit_index') }}">Wszystkie nawyki →</a></div>
+<section class="habit-streak-banner" aria-label="Passa nawyków">
+    <span class="habit-streak-icon" aria-hidden="true">◆</span>
+    <div>
+        <p class="eyebrow">PASSA NAWYKÓW</p>
+        <strong>{{ currentStreak }} {{ currentStreak == 1 ? 'dzień' : 'dni' }} pod rząd</strong>
+        {% if streakHabitName %}<span>Najsilniejsza passa: {{ streakHabitName }}</span>{% else %}<span>Wykonaj zaplanowany nawyk, aby rozpocząć passę.</span>{% endif %}
+    </div>
+</section>
+
+<div class="section-heading home-section-heading">
+    <div><p class="eyebrow">TWOJA LISTA</p><h2>Zaplanowane na dziś</h2></div>
+    <a class="text-link" href="{{ path('habit_index') }}">Wszystkie nawyki <span aria-hidden="true">→</span></a>
+</div>
+
 {% if items %}
-    <div class="habit-list">
+    <div class="habit-list home-habit-list">
     {% for item in items %}
-        <article class="habit-card {{ item.done ? 'is-done' : '' }}">
+        <article class="habit-card home-habit-card {{ item.done ? 'is-done' : '' }}">
             <form method="post" action="{{ path('habit_toggle', {id: item.habit.id, date: today|date('Y-m-d')}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('toggle-' ~ item.habit.id ~ '-' ~ today|date('Y-m-d')) }}">
                 <button class="check-button" aria-label="{{ item.done ? 'Cofnij realizację' : 'Oznacz jako wykonane' }}">{{ item.done ? '✓' : '' }}</button>
             </form>
             <div class="habit-card-main">
-                <div class="habit-title-row"><h3>{{ item.habit.name }}</h3>{% if item.habit.category %}<span class="category-pill" style="--pill:{{ item.habit.category.color }}">{{ item.habit.category.name }}</span>{% endif %}</div>
+                <div class="habit-title-row">
+                    <h3>{{ item.habit.name }}</h3>
+                    {% if item.habit.category %}<span class="category-pill" style="--pill:{{ item.habit.category.color }}">{{ item.habit.category.name }}</span>{% endif %}
+                </div>
                 <p>{{ item.habit.description ?: (item.schedule.frequencyType == 'weekly_count' ? 'Cel: ' ~ item.schedule.weeklyTarget ~ ' razy w tym tygodniu' : 'Mały krok, który buduje wielką zmianę.') }}</p>
             </div>
-            <div class="habit-meta"><span class="streak">♨ {{ item.stats.currentStreak }} dni serii</span><a href="{{ path('habit_edit', {id:item.habit.id}) }}" aria-label="Edytuj {{ item.habit.name }}">•••</a></div>
+            <div class="habit-meta">
+                <span class="streak">◆ {{ item.stats.currentStreak }} dni serii</span>
+                <a class="habit-edit" href="{{ path('habit_edit', {id:item.habit.id}) }}" aria-label="Edytuj {{ item.habit.name }}">•••</a>
+            </div>
         </article>
     {% endfor %}
     </div>
 {% else %}
-    <div class="empty-state"><span class="empty-icon">☀</span><h3>Twoja lista jest jeszcze pusta</h3><p>Dodaj pierwszy nawyk i zacznij budować swoją codzienną rutynę.</p><a class="button button-primary" href="{{ path('habit_new') }}">Dodaj pierwszy nawyk</a></div>
+    <div class="empty-state home-empty-state">
+        <span class="empty-icon">☀</span>
+        <h3>Wszystko gotowe na dziś</h3>
+        <p>{% if total == 0 %}Dodaj pierwszy nawyk i zacznij budować swoją codzienną rutynę.{% else %}Nie masz kolejnych zaplanowanych zadań. Możesz odpocząć i wrócić jutro.{% endif %}</p>
+        {% if total == 0 %}<a class="button button-primary" href="{{ path('habit_new') }}">Dodaj pierwszy nawyk</a>{% endif %}
+    </div>
 {% endif %}
 {% endblock %}

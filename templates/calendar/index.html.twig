@@ -2,20 +2,63 @@
 {% block title %}Kalendarz{% endblock %}
 {% block body %}
 <div class="section-top"><div><p class="eyebrow">TWOJA HISTORIA</p><h1>Kalendarz aktywności</h1><p class="muted">Każdy zaznaczony dzień to krok naprzód.</p></div></div>
-<section class="panel calendar-panel">
-    <div class="calendar-heading"><a class="icon-button" href="{{ path('calendar',{month:previous}) }}" aria-label="Poprzedni miesiąc">←</a><h2>{{ month|pl_date('month_year') }}</h2><a class="icon-button" href="{{ path('calendar',{month:next}) }}" aria-label="Następny miesiąc">→</a></div>
+<section class="calendar-summary" aria-label="Podsumowanie miesiąca">
+    <div><span>Wykonane</span><strong>{{ monthCompleted }}{% if monthPlanned %}<small>/{{ monthPlanned }}</small>{% endif %}</strong></div>
+    <div><span>Skuteczność</span><strong>{{ efficiency }}<small>%</small></strong></div>
+    <div><span>Dni z aktywnością</span><strong>{{ activeDays }}</strong></div>
+    <div><span>Najlepszy dzień</span><strong>{{ bestDay ? bestDay|date('j.m') : '—' }}{% if bestDayCount %}<small> · {{ bestDayCount }}</small>{% endif %}</strong></div>
+</section>
+<section class="panel calendar-panel calendar-enhanced">
+    <div class="calendar-heading">
+        <div class="calendar-nav">
+            <a class="icon-button" href="{{ path('calendar',{month:previous,date:selectedDate|date('Y-m-d')}) }}" aria-label="Poprzedni miesiąc">←</a>
+            <h2>{{ month|pl_date('month_year') }}</h2>
+            <a class="icon-button" href="{{ path('calendar',{month:next,date:selectedDate|date('Y-m-d')}) }}" aria-label="Następny miesiąc">→</a>
+        </div>
+        <a class="calendar-today" href="{{ path('calendar',{month:'now'|date('Y-m')}) }}">Dzisiaj</a>
+    </div>
     <div class="calendar-grid calendar-weekdays">{% for name in ['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'] %}<div>{{ name }}</div>{% endfor %}</div>
     <div class="calendar-grid">
     {% for item in days %}
-        <div class="calendar-day {{ item.inMonth ? '' : 'outside-month' }} {{ item.date|date('Y-m-d') == 'now'|date('Y-m-d') ? 'today' : '' }}">
+        {% set selected = item.date|date('Y-m-d') == selectedDate|date('Y-m-d') %}
+        <a class="calendar-day {{ item.inMonth ? '' : 'outside-month' }} {{ item.date|date('Y-m-d') == 'now'|date('Y-m-d') ? 'today' : '' }} {{ selected ? 'selected-day' : '' }}"
+           href="{{ path('calendar',{month:month|date('Y-m'),date:item.date|date('Y-m-d')}) }}">
             <strong>{{ item.date|date('j') }}</strong>
             {% for entry in item.entries %}
                 {% if entry.done %}<span class="calendar-mark done" title="{{ entry.habit.name }}">✓</span>
-                {% elseif entry.planned and item.date <= date('today') %}<form method="post" action="{{ path('habit_toggle',{id:entry.habit.id,date:item.date|date('Y-m-d')}) }}"><input type="hidden" name="_token" value="{{ csrf_token('toggle-' ~ entry.habit.id ~ '-' ~ item.date|date('Y-m-d')) }}"><button class="calendar-mark pending" title="{{ entry.habit.name }}">·</button></form>{% endif %}
+                {% elseif entry.planned and item.date <= date('today') %}<span class="calendar-mark pending" title="{{ entry.habit.name }}">·</span>{% endif %}
             {% endfor %}
-        </div>
+        </a>
     {% endfor %}
     </div>
     <p class="calendar-legend"><span>✓</span> wykonany nawyk <span class="legend-dot"></span> zaplanowany</p>
+</section>
+
+<section class="calendar-day-panel panel">
+    <div class="calendar-day-heading">
+        <div><p class="eyebrow">SZCZEGÓŁY DNIA</p><h2>{{ selectedDate|pl_date('full') }}</h2></div>
+        <span class="calendar-day-count">{{ selectedEntries|length }} {{ selectedEntries|length == 1 ? 'nawyk' : 'nawyki' }}</span>
+    </div>
+    {% if selectedEntries %}
+        <div class="calendar-day-list">
+        {% for entry in selectedEntries %}
+            <article class="calendar-day-item {{ entry.done ? 'is-done' : '' }}">
+                {% if selectedDate <= date('today') %}
+                <form method="post" action="{{ path('habit_toggle',{id:entry.habit.id,date:selectedDate|date('Y-m-d')}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('toggle-' ~ entry.habit.id ~ '-' ~ selectedDate|date('Y-m-d')) }}">
+                    <button class="check-button" aria-label="{{ entry.done ? 'Cofnij realizację' : 'Oznacz jako wykonane' }}">{{ entry.done ? '✓' : '' }}</button>
+                </form>
+                {% else %}<span class="calendar-future-dot" aria-hidden="true"></span>{% endif %}
+                <div>
+                    <strong>{{ entry.habit.name }}</strong>
+                    {% if entry.habit.category %}<span class="category-pill" style="--pill:{{ entry.habit.category.color }}">{{ entry.habit.category.name }}</span>{% endif %}
+                </div>
+                <span class="calendar-day-status">{{ entry.done ? 'Wykonano' : 'Do wykonania' }}</span>
+            </article>
+        {% endfor %}
+        </div>
+    {% else %}
+        <div class="calendar-day-empty">Na ten dzień nie ma zaplanowanych nawyków.</div>
+    {% endif %}
 </section>
 {% endblock %}

@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class DashboardController extends AbstractController
 {
-    #[Route('/', name: 'dashboard')]
+    #[Route('/today', name: 'dashboard')]
     public function index(EntityManagerInterface $em, HabitStatistics $statistics): Response
     {
         /** @var User $user */
@@ -23,9 +23,17 @@ class DashboardController extends AbstractController
         $habits = $em->getRepository(Habit::class)->findBy(['owner' => $user, 'status' => Habit::ACTIVE], ['sortOrder' => 'ASC', 'name' => 'ASC']);
         $items = [];
         $completeCount = 0;
+        $currentStreak = 0;
+        $streakHabitName = null;
         foreach ($habits as $habit) {
             $schedules = $em->getRepository(HabitSchedule::class)->findBy(['habit' => $habit], ['validFrom' => 'DESC']);
             $completions = $em->getRepository(HabitCompletion::class)->findBy(['habit' => $habit]);
+            $habitStats = $statistics->summarize($habit, $schedules, $completions, $today->modify('-29 days'), $today);
+            $habitStreak = $habitStats['currentStreak'] ?? 0;
+            if ($habitStreak > $currentStreak) {
+                $currentStreak = $habitStreak;
+                $streakHabitName = $habit->getName();
+            }
             $schedule = $this->scheduleFor($schedules, $today);
             if (!$schedule || $today < $habit->getStartDate() || ($habit->getEndDate() && $today > $habit->getEndDate())) {
                 continue;
@@ -45,11 +53,20 @@ class DashboardController extends AbstractController
             $completeCount += $todayDone ? 1 : 0;
             $items[] = [
                 'habit' => $habit, 'schedule' => $schedule, 'done' => $todayDone,
-                'stats' => $statistics->summarize($habit, $schedules, $completions, $today->modify('-29 days'), $today),
+                'stats' => $habitStats,
             ];
         }
+        $total = count($items);
+        $progress = $total ? (int) round(($completeCount / $total) * 100) : 0;
         return $this->render('dashboard/index.html.twig', [
-            'items' => $items, 'today' => $today, 'completed' => $completeCount, 'total' => count($items),
+            'items' => $items,
+            'today' => $today,
+            'completed' => $completeCount,
+            'total' => $total,
+            'remaining' => $total - $completeCount,
+            'progress' => $progress,
+            'currentStreak' => $currentStreak,
+            'streakHabitName' => $streakHabitName,
         ]);
     }
 

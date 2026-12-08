@@ -18,6 +18,63 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class HabitController extends AbstractController
 {
+    private const QUICK_PRESETS = [
+        'water' => [
+            'name' => 'Wypij 8 szklanek wody',
+            'description' => 'Regularnie nawadzaj organizm w ciągu dnia.',
+            'category' => 'Zdrowie',
+            'color' => '#53a6d8',
+            'frequency' => HabitSchedule::DAILY,
+            'days' => [],
+            'weeklyTarget' => null,
+        ],
+        'walk' => [
+            'name' => 'Spacer 30 minut',
+            'description' => 'Wybierz się na spokojny spacer lub poruszaj się aktywnie.',
+            'category' => 'Ruch',
+            'color' => '#6abf8c',
+            'frequency' => HabitSchedule::DAILY,
+            'days' => [],
+            'weeklyTarget' => null,
+        ],
+        'reading' => [
+            'name' => 'Czytaj przez 20 minut',
+            'description' => 'Poświęć chwilę na książkę i rozwijaj swoją wiedzę.',
+            'category' => 'Nauka',
+            'color' => '#6578de',
+            'frequency' => HabitSchedule::DAILY,
+            'days' => [],
+            'weeklyTarget' => null,
+        ],
+        'meditation' => [
+            'name' => 'Medytuj 10 minut',
+            'description' => 'Zatrzymaj się, odetchnij i uporządkuj myśli.',
+            'category' => 'Zdrowie psychiczne',
+            'color' => '#9a79ca',
+            'frequency' => HabitSchedule::DAILY,
+            'days' => [],
+            'weeklyTarget' => null,
+        ],
+        'planning' => [
+            'name' => 'Zaplanuj kolejny dzień',
+            'description' => 'Wieczorem wybierz 3 najważniejsze zadania na jutro.',
+            'category' => 'Produktywność',
+            'color' => '#d89a55',
+            'frequency' => HabitSchedule::DAILY,
+            'days' => [],
+            'weeklyTarget' => null,
+        ],
+        'training' => [
+            'name' => 'Trening',
+            'description' => 'Wykonaj trening siłowy, cardio lub mobilizację.',
+            'category' => 'Ruch',
+            'color' => '#de7965',
+            'frequency' => HabitSchedule::WEEKLY_COUNT,
+            'days' => [],
+            'weeklyTarget' => 3,
+        ],
+    ];
+
     #[Route('/habits', name: 'habit_index')]
     public function index(Request $request, EntityManagerInterface $em): Response
     {
@@ -40,6 +97,61 @@ class HabitController extends AbstractController
         $habit = new Habit();
         $habit->setOwner($user);
         return $this->editForm($request, $em, $habit, null);
+    }
+
+    #[Route('/habits/quick/{key}', name: 'habit_quick_add', requirements: ['key' => 'water|walk|reading|meditation|planning|training'], methods: ['POST'])]
+    public function quickAdd(string $key, Request $request, EntityManagerInterface $em): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        if (!$this->isCsrfTokenValid('quick-habit', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $preset = self::QUICK_PRESETS[$key];
+        $existing = $em->getRepository(Habit::class)->findOneBy([
+            'owner' => $user,
+            'name' => $preset['name'],
+        ]);
+        if ($existing) {
+            $this->addFlash('error', 'Ten nawyk jest już na Twojej liście.');
+            return $this->redirectToRoute('habit_index');
+        }
+
+        $category = $em->getRepository(Category::class)->findOneBy([
+            'owner' => $user,
+            'name' => $preset['category'],
+        ]);
+        if (!$category) {
+            $category = (new Category())
+                ->setOwner($user)
+                ->setName($preset['category'])
+                ->setColor($preset['color']);
+            $em->persist($category);
+        }
+
+        $today = new \DateTimeImmutable('today');
+        $habit = (new Habit())
+            ->setOwner($user)
+            ->setCategory($category)
+            ->setName($preset['name'])
+            ->setDescription($preset['description'])
+            ->setStartDate($today)
+            ->setColor($preset['color']);
+        $schedule = (new HabitSchedule())
+            ->setHabit($habit)
+            ->setFrequencyType($preset['frequency'])
+            ->setWeeklyTarget($preset['weeklyTarget'])
+            ->setValidFrom($today)
+            ->setDays($preset['days']);
+
+        $em->persist($habit);
+        $em->persist($schedule);
+        $em->persist(new HabitScheduleHistory($habit, null, $schedule, $user));
+        $em->flush();
+        $this->addFlash('success', 'Dodano nawyk „'.$preset['name'].'”.');
+
+        return $this->redirectToRoute('habit_index');
     }
 
     #[Route('/habits/{id}/edit', name: 'habit_edit', requirements: ['id' => '\d+'])]
@@ -90,7 +202,12 @@ class HabitController extends AbstractController
                 return $this->redirectToRoute('habit_index');
             }
         }
-        return $this->render('habit/form.html.twig', ['form' => $form, 'habit' => $habit]);
+        $presets = array_map(static fn (string $key, array $preset): array => ['key' => $key] + $preset, array_keys(self::QUICK_PRESETS), self::QUICK_PRESETS);
+        return $this->render('habit/form.html.twig', [
+            'form' => $form,
+            'habit' => $habit,
+            'presets' => $presets,
+        ]);
     }
 
     #[Route('/habits/{id}/delete', name: 'habit_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -148,8 +265,10 @@ class HabitController extends AbstractController
 
     private function ownedHabit(int $id, EntityManagerInterface $em): Habit
     {
-        $habit = $em->getRepository(Habit::class)->find($id);
-        if (!$habit || $habit->getOwner()->getId() !== $this->getUser()->getId()) {
+        /** @var User $user */
+        $user = $this->getUser();
+        $habit = $em->getRepository(Habit::class)->findOneBy(['id' => $id, 'owner' => $user]);
+        if (!$habit) {
             throw $this->createNotFoundException();
         }
         return $habit;
